@@ -1,2 +1,19 @@
-# tls-risk-lens
-A single-site TLS and security-header checker with prioritized remediation hints.
+# TLS Risk Lens
+
+一个单站点 HTTPS 防御检查工具，将证书时效和响应头放在同一条修复路径中。
+
+## 联合风险提示
+
+当证书在 30 天内到期且缺少 HSTS 时，工具把续期和 HTTPS 强制策略作为一组优先工作；其他发现按 HIGH 或 MEDIUM 给出建议。它不会自动更改网站配置。
+
+## 使用
+
+需要 Python 3，无第三方依赖。在仓库目录运行：`python3 src/lens.py example.com`
+
+只传入一个主机名，不带协议、路径或端口。请检查自己管理或获准检查的网站。
+
+## 范围与限制
+
+使用系统信任库验证 TLS 证书，向根路径发送一次 HTTPS HEAD 请求，并检查证书剩余时间、HSTS、CSP 和 nosniff。不会跟随重定向。
+
+这是初步排查，不是安全保证：HSTS 和 CSP 只检查是否存在，不评估策略强度；HEAD 的响应可能与 GET 不同。证书验证失败或网络错误会报告失败。
