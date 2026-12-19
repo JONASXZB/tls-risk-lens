@@ -214,5 +214,14 @@ class TestCliAndSerialization(unittest.TestCase):
         self.assertTrue(any(f["id"] == "COUPLED-RENEW-BEFORE-HSTS" for f in payload["findings"]))
 
 
+class TestFrameOptions(unittest.TestCase):
+    def test_xfo_protection_requires_a_valid_value(self) -> None:
+        for value, missing in (("DENY", False), ("sameorigin", False), ("garbage", True), ("ALLOW-FROM https://example.com", True), ("", True)):
+            with self.subTest(value=value):
+                report = lens.assess("example.com", make_tls(days_remaining=120.0), make_http({"Content-Security-Policy": "default-src 'self'", "X-Frame-Options": value}))
+                ids = [f.id for f in report.findings]
+                self.assertEqual(missing, "CSP-NO-CLICKJACKING-GUARD" in ids)
+
+
 if __name__ == "__main__":
     unittest.main()

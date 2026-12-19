@@ -683,7 +683,7 @@ def assess(
                         action="Migrate inline scripts to cryptographic nonces or SHA-256 hashes.",
                     )
                 )
-            has_xfo = bool(headers.get("x-frame-options"))
+            has_xfo = len(headers.get("x-frame-options", [])) == 1 and headers["x-frame-options"][0].strip().lower() in ("deny", "sameorigin")
             if not csp.has_frame_ancestors and not has_xfo:
                 findings.append(
                     Finding(
