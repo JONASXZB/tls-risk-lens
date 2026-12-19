@@ -1,19 +1,27 @@
 # TLS Risk Lens
 
-一个单站点 HTTPS 防御检查工具，将证书时效和响应头放在同一条修复路径中。
+单站点 HTTPS 防御检查工具，将证书时效、TLS 协议与响应头结合，按优先级输出风险和修复建议。
 
-## 联合风险提示
+## 功能
 
-当证书在 30 天内到期且缺少 HSTS 时，工具把续期和 HTTPS 强制策略作为一组优先工作；其他发现按 HIGH 或 MEDIUM 给出建议。它不会自动更改网站配置。
+结合证书临期与 HSTS 状态提示风险，并考虑短周期证书的续期窗口。检查 HSTS、CSP、nosniff 等响应头，给出分阶段修复建议。支持 JSON 输出和按严重级别设置退出码。
 
 ## 使用
 
-需要 Python 3，无第三方依赖。在仓库目录运行：`python3 src/lens.py example.com`
+需要 Python 3.10 或更高版本，无第三方依赖。在仓库根目录运行：
 
-只传入一个主机名，不带协议、路径或端口。请检查自己管理或获准检查的网站。
+`python3 src/lens.py example.com`
+
+`python3 src/lens.py example.com --json --fail-on high`
+
+主机名不含协议；其他选项见 `python3 src/lens.py --help`。请仅检查自己管理或获准检查的网站。
+
+## 测试
+
+`PYTHONPATH=src python3 -m unittest discover -s tests -v`
 
 ## 范围与限制
 
-使用系统信任库验证 TLS 证书，向根路径发送一次 HTTPS HEAD 请求，并检查证书剩余时间、HSTS、CSP 和 nosniff。不会跟随重定向。
+使用系统信任库验证 TLS，向单个源发起 HTTPS 请求；HEAD 不被支持时会改用 GET。不会跟随重定向，文档响应头在重定向上可能无法判断。
 
-这是初步排查，不是安全保证：HSTS 和 CSP 只检查是否存在，不评估策略强度；HEAD 的响应可能与 GET 不同。证书验证失败或网络错误会报告失败。
+这是启发式排查，不是安全保证。证书验证失败或网络错误会报告失败；结果应结合实际配置和业务环境复核。
